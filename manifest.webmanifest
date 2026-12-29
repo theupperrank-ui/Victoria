@@ -1,0 +1,17 @@
+{
+  "name": "Victoria AI",
+  "short_name": "Victoria",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#100d19",
+  "theme_color": "#171126",
+  "description": "Victoria AI chat demo",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
