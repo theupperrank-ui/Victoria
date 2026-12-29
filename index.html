@@ -9,7 +9,8 @@
 <title>Victoria AI</title>
 <style>
 :root{color-scheme:dark;--panel:#1c1729;--panel2:#29213b;--text:#f7f2ff;--muted:#b9adc9}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#30204b 0,#100d19 48%);font-family:system-ui,sans-serif;color:var(--text);min-height:100vh;display:flex;justify-content:center}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#30204b 0,#100d19 48%);font-family:system-ui,sans-serif;color:var(--text);min-height:100vh;display:flex;justify-content:center}
 .app{width:min(100%,520px);height:100dvh;display:flex;flex-direction:column;padding:16px}
 header{display:flex;align-items:center;gap:12px;padding:8px 2px 16px;border-bottom:1px solid #ffffff18}
 .avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#bd8cff,#5b3a91);font-size:25px}
@@ -19,37 +20,43 @@ h1{font-size:20px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:3px
 .bot{align-self:flex-start;background:var(--panel2);border-bottom-left-radius:5px}.user{align-self:flex-end;background:#7148a8;border-bottom-right-radius:5px}
 .note{font-size:11px;color:var(--muted);text-align:center;padding:4px 8px}
 .controls{background:#1b1626;border:1px solid #ffffff18;border-radius:20px;padding:10px;display:flex;gap:8px;align-items:center}
-input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:white;font-size:15px;padding:10px}
-button,.file-label{border:0;border-radius:14px;background:#7b51b4;color:white;padding:11px 13px;font-size:14px;cursor:pointer}
-button.secondary,.file-label{background:#302641}.actions{display:flex;gap:8px;padding:10px 0 2px}.actions button{flex:1}
-footer{font-size:11px;color:var(--muted);text-align:center;padding:10px 4px}
-#photo{display:none}.preview{max-width:150px;max-height:150px;border-radius:12px;display:block;margin-top:8px}
+textarea{flex:1;background:transparent;border:0;outline:0;color:var(--text);font:inherit;resize:none;max-height:110px}
+button{border:0;border-radius:14px;padding:11px 14px;background:#8b5cf6;color:white;font-weight:700}
+button:disabled{opacity:.5}
 </style>
 </head>
 <body>
-<main class="app">
-<header><div class="avatar">✦</div><div><h1>VICTORIA AI 💜</h1><div class="sub">Msaidizi wa AI · Kiswahili / English</div></div><div class="status">● Demo</div></header>
-<section class="chat" id="chat" aria-live="polite">
-<div class="msg bot">Habari! Mimi ni Victoria 😊 Karibu. Unaweza kuandika ujumbe, kujaribu microphone, au kuchagua picha.</div>
-<div class="note">Toleo la sasa ni demo. AI halisi inahitaji kuunganishwa na seva salama.</div>
-</section>
-<div class="controls">
-<label class="file-label" for="photo">📷</label><input id="photo" type="file" accept="image/*">
-<input id="message" placeholder="Andika ujumbe hapa..." autocomplete="off"><button id="send">Tuma</button>
+<div class="app">
+<header><div class="avatar">✦</div><div><h1>Victoria AI</h1><div class="sub">Msaidizi wako wa Kiswahili na Kiingereza</div></div><div class="status">● Online</div></header>
+<main class="chat" id="chat"></main>
+<div class="note">Victoria anaweza kukosea. Hakiki taarifa muhimu.</div>
+<form class="controls" id="form"><textarea id="input" rows="1" placeholder="Andika ujumbe..."></textarea><button id="send">Tuma</button></form>
 </div>
-<div class="actions"><button class="secondary" id="mic">🎙️ Ongea</button><button class="secondary" id="speak">🔊 Soma jibu</button><button class="secondary" id="clear">Futa</button></div>
-<footer>Usiweke nywila, taarifa za siri au API key ndani ya app.</footer>
-</main>
 <script>
-const chat=document.getElementById('chat'),input=document.getElementById('message'),photo=document.getElementById('photo');
-let lastReply='Habari! Mimi ni Victoria. Nimepokea ujumbe wako.';
-function add(t,c){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
-function answer(t){const s=t.toLowerCase();if(s.includes('habari')||s.includes('mambo'))return'Nzuri kabisa! 😊 Wewe unaendeleaje leo?';if(s.includes('jina'))return'Naitwa Victoria AI 💜.';if(s.includes('asante'))return'Karibu sana!';return'Nimepokea ujumbe wako. Hili bado ni toleo la demo; AI halisi itaunganishwa kupitia seva salama.'}
-function send(){const t=input.value.trim(),f=photo.files[0];if(!t&&!f)return;if(t)add(t,'user');if(f){const d=add('Picha uliyochagua: '+f.name,'user'),im=document.createElement('img');im.className='preview';im.src=URL.createObjectURL(f);im.alt='Hakikisho la picha';d.appendChild(im)}input.value='';photo.value='';lastReply=f&&!t?'Nimepokea picha. Uchambuzi wa picha utaongezwa baada ya kuunganisha AI.':answer(t);setTimeout(()=>add(lastReply,'bot'),250)}
-document.getElementById('send').onclick=send;input.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
-document.getElementById('speak').onclick=()=>{if(!('speechSynthesis'in window)){alert('Sauti haipatikani kwenye browser hii.');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastReply);u.lang='sw-TZ';u.rate=.92;u.pitch=1.08;speechSynthesis.speak(u)};
-document.getElementById('mic').onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert('Tumia microphone ya keyboard ya simu ikiwa speech recognition haipatikani.');return}const r=new R();r.lang='sw-TZ';r.onresult=e=>{input.value=e.results[0][0].transcript;send()};r.onerror=()=>alert('Ruhusu microphone kisha jaribu tena.');r.start()};
-document.getElementById('clear').onclick=()=>{chat.innerHTML='';add('Chat imefutwa. Habari tena! 😊','bot')};
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+const chat=document.getElementById('chat'),form=document.getElementById('form'),input=document.getElementById('input'),send=document.getElementById('send');
+let history=[];
+function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+add('Habari! Mimi ni Victoria AI. Niulize chochote kwa Kiswahili au Kiingereza.','bot');
+async function answer(t){
+  history.push('Mtumiaji: '+t);
+  const prompt='Wewe ni Victoria AI, msaidizi rafiki. Jibu kwa lugha aliyotumia mtumiaji, Kiswahili au Kiingereza. Kuwa mfupi na mwenye manufaa.\n\n'+history.slice(-8).join('\n')+'\nVictoria:';
+  const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt));
+  if(!r.ok) throw new Error('network');
+  const text=(await r.text()).trim();
+  history.push('Victoria: '+text);
+  return text;
+}
+form.onsubmit=async e=>{
+  e.preventDefault();
+  const t=input.value.trim(); if(!t) return;
+  input.value=''; add(t,'user');
+  const wait=add('Victoria anaandika...','bot');
+  send.disabled=true;
+  try{ wait.textContent=await answer(t); }
+  catch{ wait.textContent='Samahani, mtandao umeshindwa. Jaribu tena baada ya sekunde chache.'; }
+  send.disabled=false; chat.scrollTop=chat.scrollHeight; input.focus();
+};
+input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}};
 </script>
-</body></html>
+</body>
+</html>
